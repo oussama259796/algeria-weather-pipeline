@@ -1,0 +1,31 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+
+.env
+
+# Airflow
+logs/
+config/
+
+# البيانات
+data/
+*.csv
+*.json
+
+# uv
+.python-version
+
+# VS Code
+.vscode/
+
+uv.lock
+
