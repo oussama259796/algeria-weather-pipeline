@@ -1,8 +1,7 @@
 from pendulum import datetime
 from airflow.sdk import dag, task
-from src.extract import extract_algeria_weather
-from src.transform import transform_weather_data
-from src.load import load_to_csv
+from src.scripts.ingest import ingest
+from airflow.providers.common.sql.operators.sql import SQLExecuteQueryOperator
 
 
 @dag(
@@ -10,6 +9,7 @@ from src.load import load_to_csv
     start_date=datetime(2026, 5, 1),
     schedule= "@hourly",
     catchup =False,
+    template_searchpath="/opt/airflow/src/sql",
     tags = ["engineering", "weather"],
     default_args={
         "retries": 3
@@ -20,19 +20,15 @@ def weather_pipeline():
 
     @task
     def extract_task():
-        return extract_algeria_weather()
+        ingest()
     
-    @task
-    def transform_task(raw_data):
-        return transform_weather_data(raw_data)
-    
-    @task
-    def load_task(df):
-        return load_to_csv(df)
-    
+    run_silver = SQLExecuteQueryOperator(
+        task_id="run_silver_sql",
+        conn_id= "weather_postgres",
+        sql="silver/deduplicate_weather.sql"
 
-    raw_data = extract_task()
-    df = transform_task(raw_data)
-    load_task(df)
+    )
+    extract_task() >> run_silver
 
+  
 pipeline = weather_pipeline()

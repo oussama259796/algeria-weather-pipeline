@@ -1,0 +1,7 @@
+CREATE SCHEMA IF NOT EXISTS bronze;
+
+CREATE TABLE IF NOT EXISTS bronze.raw_weather(
+    id SERIAL PRIMARY KEY,
+    extracted_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    data_content JSONB
+)
